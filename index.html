@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Бір ертегі — бес даму бағыты · Бауырсақтың 3D әлемі</title>
+<meta name="description" content="Мектепалды топқа арналған 3D ертегі-платформа: Бауырсақпен бірге бес даму бағыты. Автор: Тлеулина Жадыра Женисовна, №85 ЖББОМ, Ақтөбе.">
+<link rel="icon" href="assets/video/baursak-poster.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-title">
+<canvas id="gl"></canvas>
+<div id="loader"><div class="ld-ball"></div><b>Ертегі әлемі жүктеліп жатыр…</b></div>
+
+<!-- ============ ТИТУЛ ============ -->
+<section id="title" class="screen">
+  <div class="t-card orn">
+    <div class="t-kicker">Мектепалды даярлық тобы · 4–5 жас · ЖИ + интерактив</div>
+    <h1>«Бір ертегі —<br>бес даму бағыты»</h1>
+    <p class="t-sub">Мектепалды топта ЖИ мен интерактивті тапсырмаларды кіріктіре қолдану</p>
+    <div class="t-dirs" id="tDirs"></div>
+    <div class="t-btns">
+      <button class="btn big gold" id="btnEnter"><i data-i="map"></i>Ертегіге кіру</button>
+      <button class="btn big ghost" data-go="book"><i data-i="book"></i>3D ертегі кітабы</button>
+      <button class="btn big teal" data-go="kz"><i data-i="pin"></i>Қазақстан әлемі</button>
+    </div>
+    <div class="t-author" data-go="author">
+      <img src="assets/img/author.png" alt="">
+      <div><b>Тлеулина Жадыра Женисовна</b><span>Педагог-сарапшы · №85 ЖББОМ · Ақтөбе қаласы</span></div>
+    </div>
+  </div>
+  <div class="t-stage" id="tStage"></div>
+</section>
+
+<!-- ============ ӘЛЕМ HUD ============ -->
+<section id="hud" class="screen">
+  <div class="route" id="route"></div>
+  <aside class="task orn" id="task">
+    <header>
+      <div class="tk-num" id="tkNum">1</div>
+      <div class="tk-h"><small id="tkDir">Коммуникативтік дағдылар</small><h2 id="tkTitle">Дыбыстар қақпасы</h2></div>
+      <button class="ic" id="tkFold" title="Жию / ашу"><i data-i="chev"></i></button>
+    </header>
+    <nav class="tk-tabs" id="tkTabs"></nav>
+    <div class="tk-body" id="tkBody"></div>
+    <div class="tk-foot" id="tkFoot"></div>
+    <details class="tk-teacher" id="tkTeacher"><summary><i data-i="bulb"></i>Педагогке</summary><div></div></details>
+  </aside>
+  <div class="hint3d" id="hint3d"></div>
+  <div class="walkmode" id="walkMode"><button class="on" data-wm="auto"><i data-i="map"></i>Авто жол</button><button data-wm="free"><i data-i="run"></i>Өзім жүремін</button></div>
+  <div class="joy" id="joy" hidden><div class="joy-ring"><i></i><i></i><i></i><i></i></div><div class="joy-knob"></div></div>
+</section>
+
+<!-- ============ ҚАЗАҚСТАН ӘЛЕМІ ============ -->
+<section id="kzhud" class="screen">
+  <div class="kz-top"><div class="kz-brand"><i data-i="pin"></i>Бауырсақпен бірге: <b>Қазақстан әлемі</b></div><div class="kz-stars" id="kzStars"></div></div>
+  <aside class="task orn" id="kzPanel">
+    <header>
+      <div class="tk-num" id="kzIc" style="background:#0d7a78"></div>
+      <div class="tk-h"><small id="kzSub">Қазақстанды аралайық</small><h2 id="kzTitle">Қалалар</h2></div>
+    </header>
+    <nav class="tk-tabs" id="kzTabs"><button class="on">Қалалар</button><button>Табиғат құбылыстары</button><button>Адал азамат</button></nav>
+    <div class="tk-body" id="kzBody"></div>
+    <div class="tk-foot" id="kzFoot"></div>
+    <details class="tk-teacher"><summary><i data-i="bulb"></i>Педагогке</summary><div><ul><li><b>Қалалар:</b> Отанымыздың басты қалалары мен табиғи ғажайыптары — патриоттық тәрбие, «Менің Қазақстаным».</li><li><b>Табиғат құбылыстары:</b> бақылау → түсіндіру → жұмбақ: себеп-салдар байланысы, сөздік қор (жаңбыр, қар, жел, кемпірқосақ, найзағай).</li><li><b>Адал азамат:</b> қоқысты сұрыптау (экологиялық мәдениет) және жағдаяттар арқылы адалдық, мейірімділік, шыншылдық — «Адал азамат» тұжырымдамасы.</li><li>Барлық тапсырма аудио арқылы оқылады — оқи алмайтын балаға да қолжетімді.</li></ul></div></details>
+  </aside>
+  <div class="hint3d" id="hint3dKz"></div>
+</section>
+
+<!-- ============ КІТАП ============ -->
+<section id="book" class="screen page">
+  <div class="pg-head"><h2>3D ертегі кітабы</h2><p>Бауырсақтың жаңа ертегісі · беттерді парақта, тыңда</p>
+    <div class="seg" id="bookTabs"><button class="on" data-bt="book"><i data-i="book"></i>Кітап</button><button data-bt="film"><i data-i="film"></i>Мультфильм</button></div></div>
+  <div class="book-wrap" id="bookWrap"><div class="book3d" id="book3d"></div>
+    <div class="book-ctl"><button class="btn ghost" id="bkPrev"><i data-i="prev"></i>Артқа</button><span id="bkPage">1 / 6</span><button class="btn gold" id="bkNext">Алға<i data-i="next"></i></button></div></div>
+  <div class="film-wrap" id="filmWrap" hidden>
+    <figure><video src="assets/video/tale.mp4" controls playsinline preload="metadata" poster="assets/img/home.jpg"></video><figcaption>«Бауырсақтың үйге қайту жолы» — ертегі-мультфильм (автордың ЖИ көмегімен жасаған бейнесі)</figcaption></figure>
+    <figure><video src="assets/video/sad.mp4" controls playsinline preload="metadata" poster="assets/img/sad_road.jpg"></video><figcaption>«Бауырсаққа көмек керек!» — оқиғаға кіріспе</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ ПЕД. ИДЕЯ ============ -->
+<section id="idea" class="screen page"><div class="pg-scroll" id="ideaBody"></div></section>
+
+<!-- ============ АВТОР ============ -->
+<section id="author" class="screen page"><div class="pg-scroll" id="authorBody"></div></section>
+
+<!-- ============ ГИД (Бауырсақ) ============ -->
+<div id="guide">
+  <div class="g-bubble">
+    <div class="g-name"><span class="dot"></span><b id="gWho">Бауырсақ</b> · аудиогид</div>
+    <div class="g-sub" id="gSub">Сәлем! Мен — Бауырсақпын.</div>
+    <div class="g-ctl">
+      <button class="ic txt" id="gTxt" title="Мәтінді ашу / жабу"><i data-i="chat"></i><span>Мәтін</span></button>
+      <button class="ic" id="gPlay" title="Тоқтату / жалғастыру"><i data-i="pause"></i></button>
+      <button class="ic" id="gRe" title="Қайта тыңдау"><i data-i="replay"></i></button>
+      <button class="ic" id="gMute" title="Дыбыс"><i data-i="sound"></i></button>
+      <button class="ic" id="gMusic" title="Әуен"><i data-i="music"></i></button>
+      <button class="ic" id="gMin" title="Кішірейту"><i data-i="min"></i></button>
+    </div>
+  </div>
+  <div class="g-who" id="gVid" title="Бауырсақ — аудиогид">
+    <video id="bvid" muted playsinline loop preload="auto" poster="assets/video/baursak-poster.png"></video>
+  </div>
+</div>
+
+<!-- ============ ТӨМЕНГІ МӘЗІР ============ -->
+<nav id="dock">
+  <button data-go="title"><i data-i="home"></i><span>Басты бет</span></button>
+  <button data-go="world"><i data-i="map"></i><span>Ертегі әлемі</span></button>
+  <button data-go="kz"><i data-i="pin"></i><span>Қазақстан әлемі</span></button>
+  <button data-go="book"><i data-i="book"></i><span>Ертегі кітабы</span></button>
+  <button data-go="idea"><i data-i="bulb"></i><span>Пед. идея</span></button>
+  <button data-go="author"><i data-i="user"></i><span>Автор</span></button>
+</nav>
+
+<div id="toast"></div>
+<div id="fx"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/narr.js"></script>
+<script src="js/util.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/world.js"></script>
+<script src="js/props.js"></script>
+<script src="js/stops.js"></script>
+<script src="js/kzgeo.js"></script>
+<script src="js/kz.js"></script>
+<script src="js/snap.js"></script>
+<script src="js/book.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
