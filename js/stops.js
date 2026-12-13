@@ -132,6 +132,7 @@
   BQ.goStop = async function (n, instant) {
     if (ctx) ctx.dispose(); ctx = null; run++; BQ.guide.stop(); S.onBaur = null;
     const st = ST[n], my = ++travelTok;
+    setTimeout(() => BQ.emit && BQ.emit('stop', n), 0);
     if (n > 3 && !S.bridge) buildBridgeInstant();
     if (S.cur === 1 && n !== 1) openGate(true);
     S.cur = n; route(); UI.head(st); UI.tabs(-1);
@@ -272,20 +273,26 @@
     C.hare.position.copy(F.L(3.2, 3.2)); st.root.add(C.hare);
     const sg = P.sign(1, 'Дыбыстар қақпасы', DIR[1].c); put(sg, F.L(-5, 6.8)); face(sg, F.L(-14, 0)); st.root.add(sg);
     st.place = () => { put(C.baur, F.L(-3.4, -4.4)); put(C.girl, F.L(-1.6, -6.6)); put(C.boy, F.L(-1.8, -2.6)); closeGate(); const cp = F.L(-11, 0, 4); [C.baur, C.girl, C.boy, C.hare].forEach((c) => face(c, cp)); };
-    st.view = (i) => i === 0 ? viewOf(F.L(-11, 1, 6.2), F.L(2.6, -1, 1.7)) : viewOf(F.L(-8, -3, 3.6), F.L(0.4, -1.2, 1.3));
-    st.teacher = '<ul><li><b>Бағыт:</b> коммуникативтік дағдылар — тыңдау, ажырату, сөйлеу.</li><li>Дауысты/дауыссыз дыбыстарды есту арқылы ажырату; сөзді буынға бөлу (ал-ма, ба-нан, ал-мұрт).</li><li>Сурет бойынша әңгімелеу: «Кімдер? Не істеп жатыр? Құстар қайда ұшып барады?»</li><li>Инклюзив: жауапты ауызша, қимылмен (алақан соғу) немесе көрсету арқылы беруге болады.</li></ul>';
-    const LET = [{ ch: 'А', k: 'L_A', v: 1 }, { ch: 'О', k: 'L_O', v: 1 }, { ch: 'Ұ', k: 'L_U', v: 1 }, { ch: 'М', k: 'L_M', v: 0 }, { ch: 'Т', k: 'L_T', v: 0 }, { ch: 'С', k: 'L_S', v: 0 }];
+    st.view = (i) => i === 0 ? viewOf(F.L(-11, 1, 6.2), F.L(2.6, -1, 1.7)) : i === 1 ? viewOf(F.L(-7.4, 0, 3.0), F.L(1.6, 0, 2.7)) : viewOf(F.L(-8, -3, 3.6), F.L(0.4, -1.2, 1.3));
+    st.teacher = '<ul><li><b>Бағыт:</b> коммуникативтік дағдылар — тыңдау, ажырату, сөйлеу.</li><li>«Әліппе қабырғасы»: қазақ әліпбиінің 42 әрпі — әр әріпті басқанда дыбысы мен сөз-мысалы айтылады (қызыл — дауысты, көк — дауыссыз, жасыл — белгілер).</li><li>Дауысты/дауыссыз дыбыстарды есту арқылы ажырату (әр жолы әліпбиден 8 жаңа әріп); сөзді буынға бөлу (ал-ма, ба-нан, ал-мұрт).</li><li>Сурет бойынша әңгімелеу: «Кімдер? Не істеп жатыр? Құстар қайда ұшып барады?»</li><li>Инклюзив: жауапты ауызша, қимылмен (алақан соғу) немесе көрсету арқылы беруге болады.</li></ul>';
+    // қазақ әліпбиінің 42 әрпі: v — дауысты, c — дауыссыз, s — белгі
+    const ABC = 'А:v,Ә:v,Б:c,В:c,Г:c,Ғ:c,Д:c,Е:v,Ё:v,Ж:c,З:c,И:v,Й:c,К:c,Қ:c,Л:c,М:c,Н:c,Ң:c,О:v,Ө:v,П:c,Р:c,С:c,Т:c,У:v,Ұ:v,Ү:v,Ф:c,Х:c,Һ:c,Ц:c,Ч:c,Ш:c,Щ:c,Ъ:s,Ы:v,І:v,Ь:s,Э:v,Ю:v,Я:v'.split(',').map((x, i) => { const [ch, t] = x.split(':'); return { ch, t, v: t === 'v' ? 1 : 0, k: 'AB' + String(i).padStart(2, '0'), i }; });
+    const ABCOL = { v: '#c8344a', c: '#2f64c8', s: '#2fae4a' };
+    let HEARD; try { HEARD = new Set(JSON.parse(localStorage.getItem('bq_ab') || '[]')); } catch (e) { HEARD = new Set(); }
+    BQ.ABC = ABC; BQ.heardLetters = HEARD;
+    BQ.markLetter = (i) => { if (HEARD.has(i)) return; HEARD.add(i); try { localStorage.setItem('bq_ab', JSON.stringify([...HEARD])); } catch (e) {} BQ.emit && BQ.emit('letter', HEARD.size); };
+    const drawLetters = () => { const V = BQ.shuffle(ABC.filter((L) => L.t === 'v')).slice(0, 4), Cn = BQ.shuffle(ABC.filter((L) => L.t === 'c')).slice(0, 4); return BQ.shuffle([...V, ...Cn]); };
     st.tasks = [
       { t: 'Дыбыстар үйі', async fn(c) {
         closeGate();
         UI.body(`<p>Әріп тасын бас — дыбысты тыңда. Сосын үйін таңда:</p><div class="opts" style="grid-template-columns:1fr 1fr"><div class="opt sm" style="border-color:#c8344a">Қызыл үй<br><b style="color:#c8344a">ДАУЫСТЫ</b></div><div class="opt sm" style="border-color:#2f64c8">Көк үй<br><b style="color:#2f64c8">ДАУЫССЫЗ</b></div></div><div class="dots" id="d1"></div>`);
         UI.foot([{ t: 'Ереже', ic: 'bulb', fn: () => BQ.guide.say('s1_rule') }, { t: 'Қайта тыңдау', ic: 'replay', fn: () => BQ.guide.say('s1_t1') }]);
-        const blocks = BQ.shuffle(LET).map((L, i) => { const b = P.letterBlock(L.ch, L.v ? '#c8344a' : '#2f64c8'); const v = F.L(2.2, -3.6 + i * 1.44, 0.6); put(b, v); b.rotation.y = yaw + PI + PI; face(b, F.L(-12, 0)); b.userData.L = L; b.userData.home = v.clone(); c.own(b); return b; });
+        const blocks = drawLetters().map((L, i) => { const b = P.letterBlock(L.ch, L.v ? '#c8344a' : '#2f64c8'); b.scale.setScalar(0.85); const v = F.L(2.2, -3.6 + i * 1.03, 0.6); put(b, v); b.rotation.y = yaw + PI + PI; face(b, F.L(-12, 0)); b.userData.L = L; b.userData.home = v.clone(); c.own(b); return b; });
         let sel = null, left = blocks.length; const g = c.gate();
         blocks.forEach((b) => c.pick(b, () => {
           if (b.userData.doneB) return;
           if (sel && sel !== b) sel.position.y = sel.userData.home.y;
-          sel = b; BQ.sfx('pop'); b.position.y = b.userData.home.y + 0.7; BQ.guide.say(b.userData.L.k);
+          sel = b; BQ.sfx('pop'); b.position.y = b.userData.home.y + 0.7; BQ.guide.say(b.userData.L.k); BQ.markLetter(b.userData.L.i);
         }, 'Әріпті бас — тыңда'));
         const toYurt = (vow) => async () => {
           if (!sel) { BQ.toast('Алдымен әріп тасын таңда', 'hand'); return; }
@@ -302,6 +309,39 @@
         await g.p; await c.wait(600);
         openGate(); P.sparkles(F.L(5, 0, 3), 0xffe27a, 30); rig(C.hare).act = 'happy';
         await c.say('s1_done1');
+      } },
+      { t: 'Әліппе қабырғасы', async fn(c) {
+        // 42 әріптің 3D қабырғасы: 7 баған × 6 қатар
+        const wall = new T.Group(); put(wall, F.L(1.6, 0)); face(wall, F.L(-12, 0)); c.own(wall);
+        const boardM = BQ.std(0x8a5a2b, { roughness: 0.6 });
+        BQ.add(wall, new T.BoxGeometry(6.0, 5.0, 0.25), boardM, 0, 2.75, -0.35);
+        [-1, 1].forEach((sd) => BQ.add(wall, BQ.G.cyl(0.14, 0.18, 5.4, 10), BQ.std(0xe4b34c, { metalness: 0.9, roughness: 0.3 }), sd * 3.1, 2.7, -0.35));
+        const ttl = P.label('ӘЛІППЕ — 42 ӘРІП', { w: 1024, h: 150, sw: 4.6, font: '900 84px Lora, serif', bg: '#0d7a78', fg: '#ffe7a6', border: '#f6d77c' }); ttl.position.set(0, 5.6, -0.3); wall.add(ttl);
+        const heard = HEARD;
+        const ring = new T.MeshBasicMaterial({ color: 0xffd24a });
+        const cubes = ABC.map((L, i) => {
+          const b = P.letterBlock(L.ch, ABCOL[L.t]); b.scale.setScalar(0.62);
+          const col = i % 7, row = Math.floor(i / 7);
+          b.position.set((col - 3) * 0.8, 4.65 - row * 0.8, 0); b.userData.y = b.position.y; wall.add(b);
+          const star = new T.Mesh(BQ.G.sph(0.09, 12, 8), ring); star.position.set(0.3, 0.3, 0.36); star.visible = heard.has(i); b.add(star); b.userData.star = star;
+          return b;
+        });
+        const cnt = () => { $('#abn') && ($('#abn').textContent = heard.size + ' / 42'); };
+        UI.body(`<p>Әріпті бас — тыңда, сөз үйрен! <b style="color:#c8344a">Қызыл</b> — дауысты, <b style="color:#2f64c8">көк</b> — дауыссыз, <b style="color:#2fae4a">жасыл</b> — белгі.</p><div style="text-align:center;font:900 30px Lora,serif;color:#1d2a57" id="abL">?</div><div style="text-align:center;font:800 15px Nunito;color:#6b6676">Тыңдалған әріптер: <b id="abn"></b></div>`);
+        cnt();
+        const g = c.gate(); let saidHalf = heard.size >= 21, saidAll = heard.size >= 42;
+        UI.foot([{ t: 'Әліппе әні', ic: 'sound', fn: () => BQ.guide.say('ab_in') }, { t: 'Келесі', ic: 'check', cls: 'gold', fn: () => g.done() }]);
+        cubes.forEach((b, i) => c.pick(b, async () => {
+          BQ.sfx('pop'); BQ.anim(0.5, (k) => { b.position.z = Math.sin(k * PI) * 0.5; b.rotation.y = Math.sin(k * PI) * 0.4; });
+          $('#abL').textContent = ABC[i].ch + ' ' + ABC[i].ch.toLowerCase();
+          BQ.markLetter(i); b.userData.star.visible = true; cnt();
+          await BQ.guide.say(ABC[i].k);
+          if (!saidAll && heard.size >= 42) { saidAll = true; BQ.confetti(60); BQ.sfx('win'); BQ.guide.say('ab_all'); }
+          else if (!saidHalf && heard.size >= 21) { saidHalf = true; BQ.guide.say('ab_half'); }
+        }, 'Әріпті бас — тыңда'));
+        c.say('ab_in').catch(() => {});
+        if (BQ.TEST && !BQ.Q.get('stay')) g.done();
+        await g.p;
       } },
       { t: 'Буындау', async fn(c) {
         const drum = P.drum(); put(drum, F.L(0.6, 1.7)); c.own(drum);
@@ -366,8 +406,11 @@
       const v = F.L(a, b), g = new T.Group(); put(g, v); st.root.add(g);
       BQ.add(g, BQ.G.cyl(0.32, 0.45, 3, 10), BQ.std(0x6e4a2c, { roughness: 0.9 }), 0, 1.5, 0);
       for (let k = 0; k < 7; k++) { const a2 = (k / 7) * PI * 2; BQ.add(g, W.blobGeo(k + ti, 2), BQ.std(autumn[(k + ti) % 5], { roughness: 0.8 }), Math.cos(a2) * (k ? 1.3 : 0), k ? BQ.rnd(3, 3.8) : 4.3, Math.sin(a2) * (k ? 1.3 : 0), BQ.rnd(1.2, 1.6)); }
-      for (let k = 0; k < 7; k++) { const ap = P.apple(0.24); const a2 = (k / 7) * PI * 2 + 0.3; ap.position.set(Math.cos(a2) * 1.9, BQ.rnd(2.5, 3.6), Math.sin(a2) * 1.9); g.add(ap); ap.userData.home = ap.position.clone(); ap.userData.tree = g; treeApples.push(ap); }
+      // алмалар жапырақтың сыртында, камераға қараған жақта — бәрі көрінеді
+      const cam = F.L(-10, 0), base = Math.atan2(cam.z - v.z, cam.x - v.x);
+      for (let k = 0; k < 7; k++) { const ap = P.apple(0.32); const a2 = base + (k / 6 - 0.5) * 2.4, lo = k % 2 === 0, r = lo ? 2.55 : 3.15; ap.position.set(Math.cos(a2) * r, lo ? BQ.rnd(1.9, 2.3) : BQ.rnd(3.0, 3.5), Math.sin(a2) * r); g.add(ap); ap.userData.home = ap.position.clone(); ap.userData.tree = g; ap.userData.ph = k + ti * 3; treeApples.push(ap); }
     });
+    BQ.onTick((dt, t) => { if (!st.root.visible) return; treeApples.forEach((ap) => { if (ap.parent === ap.userData.tree) { ap.rotation.z = Math.sin(t * 2.2 + ap.userData.ph) * 0.18; ap.scale.setScalar(1 + Math.sin(t * 3 + ap.userData.ph) * 0.06); } else ap.scale.setScalar(1); }); });
     // жапырақтар
     const lv = []; for (let i = 0; i < 160; i++) { const v = F.L(BQ.rnd(-2, 10), BQ.rnd(-8, 8)); lv.push({ x: v.x, y: v.y + 0.03, z: v.z, s: BQ.rnd(0.12, 0.22), sy: 0.02, ry: Math.random() * PI, c: [0xe39a2a, 0xd9682a, 0xf0c03a, 0xb5442a][i % 4] }); }
     st.root.add(W.inst(new T.CircleGeometry(1, 6).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, side: T.DoubleSide }), lv, false));
@@ -482,13 +525,11 @@
     const site = F.L(-3, -8.5), siteG = new T.Group(); put(siteG, site); face(siteG, F.L(4, 0)); st.root.add(siteG);
     const rug = new T.Mesh(new T.CircleGeometry(3.4, 48), BQ.std(0xffffff, { map: BQ.tex(BQ.canvas(256, 256, (g) => { g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#b8323a'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 118, 0, PI * 2); g.stroke(); for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2; BQ.ornament(g, 128 + Math.cos(a) * 80, 128 + Math.sin(a) * 80, 1.3, '#b8323a', 5); } })) }));
     rug.rotation.x = -PI / 2; rug.position.y = 0.05; rug.receiveShadow = true; siteG.add(rug);
-    // тәжірибе үстелі
-    const tbl = P.table(2.6, 1.4, 1.0); const tv = F.L(-2, 7); put(tbl, tv); face(tbl, F.L(-12, 4)); st.root.add(tbl);
     C.wolf.position.copy(F.L(1.5, 3.6)); st.root.add(C.wolf);
     const sg = P.sign(3, 'Достық көпірі', DIR[3].c); put(sg, F.L(-11, 2.2)); face(sg, F.L(-4, -12)); st.root.add(sg);
     st.place = () => { put(C.baur, F.L(0, 0)); put(C.girl, F.L(-1.6, -1.8)); put(C.boy, F.L(-1.6, 1.8)); const cp = F.L(-8, -9, 4); [C.baur, C.girl, C.boy, C.wolf].forEach((c) => face(c, cp)); };
-    st.view = (i) => i === 0 ? viewOf(F0.L(-6, -15, 8), F0.L(-2, 0, 0.6)) : i === 1 ? viewOf(F.L(-12, -12, 7), F.L(-3, -8.5, 1.6)) : viewOf(F.L(-6.5, 5, 2.6), F.L(-2, 7, 1.6));
-    st.teacher = '<ul><li><b>Бағыт:</b> шығармашылық және зерттеу дағдылары.</li><li>«Достық көпірі: 4 топ — 4 шешім»: 1-топ жапсырады, 2-топ сурет салады, 3-топ ермексаздан мүсіндейді, 4-топ құрылыс бөлшектерінен құрастырады. «Көпірімізден Бауырсақ өте ала ма?»</li><li>Ұлттық құндылық: киіз үйдің бөліктері (кереге, есік, шаңырақ, уық, киіз) — реттілік пен құрылым.</li><li>STEAM тәжірибе «Жаңбырлы бұлт»: су + қырыну көбігі + тағамдық бояу + пипетка. Болжам → бақылау → қорытынды.</li></ul>';
+    st.view = (i) => i === 0 ? viewOf(F0.L(-6, -15, 8), F0.L(-2, 0, 0.6)) : viewOf(F.L(3, -2.5, 6), F.L(-3, -8.5, 1.4));
+    st.teacher = '<ul><li><b>Бағыт:</b> шығармашылық және зерттеу дағдылары.</li><li>«Достық көпірі: 4 топ — 4 шешім»: 1-топ жапсырады, 2-топ сурет салады, 3-топ ермексаздан мүсіндейді, 4-топ құрылыс бөлшектерінен құрастырады. «Көпірімізден Бауырсақ өте ала ма?»</li><li>Ұлттық құндылық: киіз үйді ретімен тұрғызу — 1) кереге, 2) есік, 3) уықтар, 4) шаңырақ, 5) киіз. Реттілік пен құрылым.</li><li>Сұрақ: «Шаңырақ неге ең соңында көтеріледі?» — уықтар оны ұстап тұрады.</li></ul>';
     st.tasks = [
       { t: 'Көпір құрастыру', async fn(c) {
         let col = PAL[0], orn = false;
@@ -530,13 +571,13 @@
         const latt = BQ.tex(BQ.canvas(512, 128, (g) => { g.clearRect(0, 0, 512, 128); g.strokeStyle = '#c08a4a'; g.lineWidth = 6; for (let x = -128; x < 640; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 128, 128); g.stroke(); g.beginPath(); g.moveTo(x + 128, 0); g.lineTo(x, 128); g.stroke(); } }), [4, 1]);
         parts.kerege = new T.Mesh(new T.CylinderGeometry(R0, R0, H0, 64, 1, true, 0.35, PI * 2 - 0.7), new T.MeshStandardMaterial({ map: latt, transparent: true, alphaTest: 0.4, side: T.DoubleSide, roughness: 0.7 })); parts.kerege.position.y = H0 / 2;
         parts.esik = new T.Group(); BQ.add(parts.esik, new T.BoxGeometry(1.3, H0 * 0.95, 0.12), BQ.std(0xffffff, { map: BQ.tex(BQ.canvas(128, 192, (g) => { g.fillStyle = '#c0392b'; g.fillRect(0, 0, 128, 192); g.strokeStyle = '#f2d27a'; g.lineWidth = 6; g.strokeRect(6, 6, 116, 180); BQ.ornament(g, 64, 60, 1.6, '#f2d27a', 4); BQ.ornament(g, 64, 140, 1.6, '#f2d27a', 4); })) }), 0, H0 * 0.48, R0);
-        parts.shanyraq = new T.Group(); const shR = 0.7; BQ.add(parts.shanyraq, new T.TorusGeometry(shR, 0.08, 10, 40), BQ.std(0xb07a3c), 0, 0, 0).rotation.x = PI / 2; for (let i = 0; i < 3; i++) BQ.add(parts.shanyraq, BQ.G.cyl(0.04, 0.04, shR * 2, 8), BQ.std(0xb07a3c), 0, 0.05, 0).rotation.set(0, (i * PI) / 3, PI / 2); parts.shanyraq.position.y = H0 + 1.2;
+        parts.shanyraq = new T.Group(); const shR = 0.7, shM = BQ.std(0xe4b34c, { metalness: 0.6, roughness: 0.35 }); BQ.add(parts.shanyraq, new T.TorusGeometry(shR, 0.14, 14, 48), shM, 0, 0, 0).rotation.x = PI / 2; for (let i = 0; i < 3; i++) BQ.add(parts.shanyraq, BQ.G.cyl(0.07, 0.07, shR * 2, 10), shM, 0, 0.08, 0).rotation.set(0, (i * PI) / 3, PI / 2); for (let i = 0; i < 2; i++) BQ.add(parts.shanyraq, BQ.G.cyl(0.06, 0.06, shR * 2, 10), BQ.std(0xb5442a), 0, 0.14, 0).rotation.set(0, PI / 2 * i + PI / 4, PI / 2); parts.shanyraq.position.y = H0 + 1.2;
         parts.uyq = new T.Group(); for (let i = 0; i < 24; i++) { const a = (i / 24) * PI * 2, p1 = new V3(Math.cos(a) * R0, H0, Math.sin(a) * R0), p2 = new V3(Math.cos(a) * shR, H0 + 1.2, Math.sin(a) * shR); const m = BQ.add(parts.uyq, BQ.G.cyl(0.035, 0.035, p1.distanceTo(p2), 6), BQ.std(0xd04a3a, { roughness: 0.6 })); m.position.copy(p1).add(p2).multiplyScalar(0.5); m.lookAt(p2); m.rotateX(PI / 2); }
         const feltM = new T.MeshPhysicalMaterial({ color: 0xf7f1e3, roughness: 0.95, sheen: 0.7, sheenColor: new T.Color('#fff') });
         parts.kiiz = new T.Group(); BQ.add(parts.kiiz, new T.CylinderGeometry(R0 + 0.05, R0 + 0.05, H0, 64, 1, true, 0.35, PI * 2 - 0.7), feltM, 0, H0 / 2, 0); BQ.add(parts.kiiz, new T.CylinderGeometry(shR + 0.05, R0 + 0.1, 1.25, 64, 1, true), feltM, 0, H0 + 0.6, 0);
         const bandM = BQ.std(0xffffff, { roughness: 0.5 }); const band = BQ.add(parts.kiiz, new T.CylinderGeometry(R0 + 0.08, R0 + 0.08, 0.35, 64, 1, true, 0.35, PI * 2 - 0.7), bandM, 0, H0 * 0.82, 0);
         const setBand = (col) => { const b = BQ.bandMats(col, '#f2d27a', 14); bandM.map = b.map; bandM.needsUpdate = true; }; setBand('#c8344a');
-        const ORDER = ['kerege', 'esik', 'shanyraq', 'uyq', 'kiiz'], NM = { kerege: 'Кереге', esik: 'Есік', shanyraq: 'Шаңырақ', uyq: 'Уықтар', kiiz: 'Киіз' };
+        const ORDER = ['kerege', 'esik', 'uyq', 'shanyraq', 'kiiz'], NM = { kerege: 'Кереге', esik: 'Есік', shanyraq: 'Шаңырақ', uyq: 'Уықтар', kiiz: 'Киіз' };
         let step = 0; const g = c.gate();
         UI.body(`<p>Киіз үйді ретімен құрастыр! Келесі бөлікті таңда:</p><div class="opts" id="yp"></div><div class="dots" id="dd"></div>`);
         BQ.shuffle(ORDER).forEach((k) => { const b = BQ.h(`<button class="opt sm">${NM[k]}</button>`); b.onclick = async () => {
@@ -554,38 +595,6 @@
         ['#c8344a', '#0d7a78', '#2f64c8', '#8a3fd6', '#e8902a', '#2fae4a'].forEach((p) => { const b = BQ.h(`<button style="background:${p}"></button>`); b.onclick = () => { setBand(p); BQ.sfx('sparkle'); BQ.$$('#pal2 button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }; $('#pal2').append(b); });
         const g2 = c.gate(); UI.foot([{ t: 'Дайын!', ic: 'check', cls: 'gold', fn: () => g2.done() }]); await g2.p; UI.foot([]);
         BQ.confetti(40);
-      } },
-      { t: 'Жаңбырлы бұлт', async fn(c) {
-        const top = tbl.position.clone().add(new V3(0, 1.05, 0));
-        const L = (dx, dz) => { const v = top.clone(); v.x += dx * Math.cos(tbl.rotation.y) + dz * Math.sin(tbl.rotation.y); v.z += -dx * Math.sin(tbl.rotation.y) + dz * Math.cos(tbl.rotation.y); return v; };
-        const glass = P.glass(); put(glass, L(0, 0)); c.own(glass);
-        const can = P.can(); put(can, L(-0.9, 0.2)); c.own(can);
-        const drop = P.dropper(); put(drop, L(0.85, 0.25), 0.2); drop.rotation.z = 0.3; c.own(drop);
-        const bottle = P.bottle(); put(bottle, L(0.85, -0.35)); c.own(bottle);
-        const cloud = P.foamCloud(); put(cloud, L(0, 0), 1.45); cloud.scale.setScalar(0.01); c.own(cloud);
-        UI.body(`<img class="pic" src="assets/img/rain.jpg" alt=""><p><b>1.</b> Суға көбік сал → <b>2.</b> Боялған суды тамыз → <b>3.</b> Өзгерісті бақыла</p>`);
-        let g = c.gate();
-        c.pick(can, async () => { W.unpick(can); BQ.sfx('whoosh'); await BQ.anim(1.2, (k) => cloud.scale.setScalar(0.01 + k * 0.99), BQ.ease.back); g.done(); }, 'Көбікті бас');
-        await c.say('s3_t3'); if (BQ.TEST) { cloud.scale.setScalar(1); g.done(); } await g.p;
-        // болжам
-        UI.body(`<p>Болжам жаса: боялған суды бұлтқа тамызсақ, не болады?</p>`); g = c.gate();
-        $('#tkBody').append(opts([{ t: 'Жаңбыр жауады', html: BQ.icon('drop').replace('<svg', '<svg style="width:40px;height:40px;color:#2f6fe0"') }, { t: 'Ештеңе болмайды', html: BQ.icon('close').replace('<svg', '<svg style="width:40px;height:40px;color:#888"') }, { t: 'Бұлт ұшып кетеді', html: BQ.icon('sparkle').replace('<svg', '<svg style="width:40px;height:40px;color:#e8a925"') }], (o, b) => { b.classList.add('ok'); BQ.sfx('pop'); BQ.toast('Жақсы болжам! Тексерейік', 'bulb'); g.done(); }));
-        c.say('rain_guess').catch(() => {}); if (BQ.TEST) g.done(); await g.p;
-        UI.body(`<p>Пипетканы бірнеше рет бас — боялған су тамсын!</p><div class="dots" id="dd"></div>`);
-        g = c.gate(); let n = 0; const streaks = [];
-        const blue = new T.MeshBasicMaterial({ color: 0x2f6fe0, transparent: true, opacity: 0.8 });
-        c.pick(drop, () => {
-          if (n >= 5) return; n++; BQ.sfx('drop'); $('#dd').append(BQ.h('<span></span>'));
-          const d = new T.Mesh(new T.SphereGeometry(0.06, 10, 8), blue); const from = drop.position.clone().add(new V3(-0.25, -0.2, 0)), to = cloud.position.clone().add(new V3(BQ.rnd(-0.2, 0.2), 0.3, BQ.rnd(-0.2, 0.2))); c.own(d);
-          BQ.anim(0.6, (k) => d.position.lerpVectors(from, to, k)).then(() => { d.visible = false; cloud.userData.mat.color.lerp(new T.Color('#9fb8e0'), 0.25); });
-          if (n >= 5) setTimeout(() => g.done(), 700);
-        }, 'Пипетканы бас');
-        c.say('rain_s2').catch(() => {}); if (BQ.TEST) g.done(); await g.p;
-        // жаңбыр жолақтары
-        for (let i = 0; i < 9; i++) { const s = new T.Mesh(new T.CylinderGeometry(0.025, 0.05, 1, 6), blue); const a = Math.random() * PI * 2, r = Math.random() * 0.38; s.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, d: Math.random() * 0.6 }; put(s, glass.position); c.own(s); streaks.push(s); }
-        BQ.anim(4, (k) => streaks.forEach((s) => { const q = BQ.clamp((k - s.userData.d * 0.5) * 1.6, 0, 1); s.scale.y = 0.05 + q * 1.1; s.position.set(glass.position.x + s.userData.x, glass.position.y + 1.25 - (s.scale.y / 2), glass.position.z + s.userData.z); }), BQ.ease.lin);
-        UI.body(`<p class="say">Не байқадың? Көк тамшылар бұлттан төмен қарай ақты — дәл жаңбыр сияқты!</p><img class="pic" src="assets/img/rain.jpg" alt="">`);
-        await c.say(['rain_s3', 'rain_exp']);
       } },
     ];
     st.end = async (c) => { rig(C.wolf).act = 'happy'; await c.say('s3_bye'); rig(C.wolf).act = 'idle'; };

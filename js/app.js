@@ -7,9 +7,11 @@
     const prev = mode; mode = m;
     document.body.className = document.body.className.replace(/mode-\w+/, 'mode-' + m);
     BQ.$$('#dock button').forEach((b) => b.classList.toggle('on', b.dataset.go === m));
-    W.paused = m === 'book' || m === 'idea' || m === 'author';
+    W.paused = m === 'book' || m === 'idea' || m === 'author' || m === 'admin';
     W.setShift(m === 'world' || m === 'kz' ? 200 : m === 'title' ? 150 : 0);
     if (prev === 'kz' && m !== 'kz') BQ.kz.leave();
+    if (prev === 'yurt' && m !== 'yurt') BQ.yurt.leave();
+    if (prev === 'admin' && m !== 'admin') BQ.admin.leave();
     if (m !== 'world' && BQ.walk && BQ.walk.on) BQ.setWalk(false);
     BQ.$$('video').forEach((v) => v.id !== 'bvid' && v.pause());
     if (prev !== m) BQ.guide.stop();
@@ -22,6 +24,9 @@
     }
     if (m === 'kz') { W.camCtl.user = true; BQ.kz.enter(); }
     if (m === 'book') BQ.book.open();
+    if (m === 'yurt') { W.camCtl.user = true; BQ.yurt.enter(); }
+    if (m === 'admin') BQ.admin.enter();
+    BQ.emit && BQ.emit('mode', m);
   }
   BQ.setMode = setMode;
 

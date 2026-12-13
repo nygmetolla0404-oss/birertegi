@@ -40,6 +40,16 @@ def env(path):
     return "".join(str(min(9, int(9 * (v / mx) ** 0.7))) for v in vals), n / 8000.0
 
 
+LOUD = -13  # LUFS: үлкен залда да анық естілуі үшін (edge-tts шамамен −22 береді)
+
+
+def loud(path):
+    """Дыбысты қаттырақ қылу: loudnorm + шектегіш, шыңы −1 dBTP."""
+    tmp = path + ".tmp.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-af", f"loudnorm=I={LOUD}:TP=-1.5:LRA=11,alimiter=limit=0.89", "-ar", "24000", "-ac", "1", "-b:a", "64k", tmp], check=True)
+    os.replace(tmp, path)
+
+
 async def one(key, voice, text, sem):
     import edge_tts
     path = os.path.join(OUT, key + ".mp3")
@@ -73,6 +83,14 @@ async def main():
         if ok:
             e, d = env(os.path.join(OUT, k + ".mp3"))
             man[k] = {"h": h, "e": e, "d": round(d, 2)}
+    from concurrent.futures import ThreadPoolExecutor
+    need = [k for k in T if k in man and man[k].get("n") != LOUD and os.path.exists(os.path.join(OUT, k + ".mp3"))]
+    if need:
+        print(len(need), "файл қаттырақ қылынады")
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(lambda k: loud(os.path.join(OUT, k + ".mp3")), need))
+        for k in need:
+            e, d = env(os.path.join(OUT, k + ".mp3")); man[k].update({"e": e, "d": round(d, 2), "n": LOUD})
     for f in os.listdir(OUT):
         if f.endswith(".mp3") and f[:-4] not in T:
             os.remove(os.path.join(OUT, f)); man.pop(f[:-4], None)
