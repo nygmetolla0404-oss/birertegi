@@ -13,9 +13,11 @@
 
   function gate(then) {
     if (sessionStorage.getItem('bq_admin') === '1' || (BQ.TEST && BQ.Q.has('pin'))) return then();
-    const m = BQ.modal('pinM', `<h2>${BQ.icon('lock')} Педагог панелі</h2><p class="m-sub">PIN-кодты енгізіңіз (бастапқысы: 2026)</p><input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="text-align:center;font-size:28px;letter-spacing:8px"><div class="m-foot"><button class="btn gold big" id="pinGo">${BQ.icon('check')} Кіру</button></div>`);
-    const inp = m.querySelector('#pinIn'); setTimeout(() => inp.focus(), 150);
-    const go = () => { if (inp.value === pin()) { sessionStorage.setItem('bq_admin', '1'); BQ.closeModal(m); then(); } else { inp.classList.add('err'); inp.value = ''; BQ.sfx('no'); } };
+    const m = BQ.modal('pinM', `<h2>${BQ.icon('lock')} Педагог панелі</h2><p class="m-sub">PIN-кодты енгізіңіз (бастапқысы: 2026)</p><form autocomplete="off" onsubmit="return false" style="display:flex;gap:8px;align-items:center"><input id="pinIn" name="bq-pin-${Date.now()}" type="text" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="12" readonly style="text-align:center;font-size:28px;letter-spacing:8px;-webkit-text-security:disc;flex:1"><button type="button" class="btn" id="pinEye" title="Көрсету">Көрсету</button></form><p class="m-note" id="pinErr" style="color:#d9442f;min-height:18px"></p><div class="m-foot"><button class="btn gold big" id="pinGo">${BQ.icon('check')} Кіру</button></div>`);
+    const inp = m.querySelector('#pinIn'); inp.value = ''; setTimeout(() => { inp.removeAttribute('readonly'); inp.value = ''; inp.focus(); }, 250);
+    let shown = false; m.querySelector('#pinEye').onclick = () => { shown = !shown; inp.style.webkitTextSecurity = shown ? 'none' : 'disc'; m.querySelector('#pinEye').textContent = shown ? 'Жасыру' : 'Көрсету'; inp.focus(); };
+    const norm = (v) => String(v || '').replace(/\s+/g, '').replace(/[٠-٩۰-۹]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(d) : '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+    const go = () => { const v = norm(inp.value), want = norm(pin()); if (v === want || (v.length > want.length && v.endsWith(want))) { sessionStorage.setItem('bq_admin', '1'); BQ.closeModal(m); then(); } else { inp.classList.add('err'); BQ.sfx('no'); m.querySelector('#pinErr').textContent = v ? 'PIN қате (' + v.length + ' таңба енгізілді). «Көрсету» батырмасымен тексеріңіз.' : 'PIN-кодты жазыңыз'; inp.value = ''; inp.focus(); } };
     m.querySelector('#pinGo').onclick = go; inp.onkeydown = (e) => e.key === 'Enter' && go();
   }
 
