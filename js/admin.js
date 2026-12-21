@@ -4,7 +4,8 @@
   const A = (BQ.admin = {});
   const PIN_KEY = 'bq_pin', DEF_PIN = '2026';
   let kids = [], ratings = [], unK = null, unR = null, open = false;
-  const pin = () => { try { return localStorage.getItem(PIN_KEY) || DEF_PIN; } catch (e) { return DEF_PIN; } };
+  const pin = () => DEF_PIN; // барлық құрылғыда бірдей
+  try { localStorage.removeItem(PIN_KEY); } catch (e) {}
   const ago = (t) => { if (!t) return '—'; const s = (Date.now() - t) / 1000; return s < 90 ? 'қазір' : s < 3600 ? Math.round(s / 60) + ' мин бұрын' : s < 86400 ? Math.round(s / 3600) + ' сағ бұрын' : new Date(t).toLocaleDateString('kk-KZ'); };
   const where = (a) => { if (!a) return '—'; if (a.startsWith('w:')) { const st = BQ.W.STOPS[+a.slice(2)]; return st ? (+a.slice(2) ? a.slice(2) + '-аялдама' : 'Бастау') : a; } return { kz: 'Қазақстан әлемі', yurt: 'Онлайн киіз үй', book: 'Кітап', title: 'Басты бет', idea: 'Пед. идея', author: 'Автор', admin: 'Панель' }[a] || a; };
 
@@ -13,11 +14,11 @@
 
   function gate(then) {
     if (sessionStorage.getItem('bq_admin') === '1' || (BQ.TEST && BQ.Q.has('pin'))) return then();
-    const m = BQ.modal('pinM', `<h2>${BQ.icon('lock')} Педагог панелі</h2><p class="m-sub">PIN-кодты енгізіңіз (бастапқысы: 2026)</p><form autocomplete="off" onsubmit="return false" style="display:flex;gap:8px;align-items:center"><input id="pinIn" name="bq-pin-${Date.now()}" type="text" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="12" readonly style="text-align:center;font-size:28px;letter-spacing:8px;-webkit-text-security:disc;flex:1"><button type="button" class="btn" id="pinEye" title="Көрсету">Көрсету</button></form><p class="m-note" id="pinErr" style="color:#d9442f;min-height:18px"></p><div class="m-foot"><button class="btn gold big" id="pinGo">${BQ.icon('check')} Кіру</button></div>`);
+    const m = BQ.modal('pinM', `<h2>${BQ.icon('lock')} Педагог панелі</h2><p class="m-sub">PIN-кодты енгізіңіз</p><form autocomplete="off" onsubmit="return false" style="display:flex;gap:8px;align-items:center"><input id="pinIn" name="bq-pin-${Date.now()}" type="text" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="12" readonly style="text-align:center;font-size:28px;letter-spacing:8px;-webkit-text-security:disc;flex:1"><button type="button" class="btn" id="pinEye" title="Көрсету">Көрсету</button></form><p class="m-note" id="pinErr" style="color:#d9442f;min-height:18px"></p><div class="m-foot"><button class="btn gold big" id="pinGo">${BQ.icon('check')} Кіру</button></div>`);
     const inp = m.querySelector('#pinIn'); inp.value = ''; setTimeout(() => { inp.removeAttribute('readonly'); inp.value = ''; inp.focus(); }, 250);
     let shown = false; m.querySelector('#pinEye').onclick = () => { shown = !shown; inp.style.webkitTextSecurity = shown ? 'none' : 'disc'; m.querySelector('#pinEye').textContent = shown ? 'Жасыру' : 'Көрсету'; inp.focus(); };
     const norm = (v) => String(v || '').replace(/\s+/g, '').replace(/[٠-٩۰-۹]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(d) : '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
-    const go = () => { const v = norm(inp.value), want = norm(pin()); if (v === want || (v.length > want.length && v.endsWith(want))) { sessionStorage.setItem('bq_admin', '1'); BQ.closeModal(m); then(); } else { inp.classList.add('err'); BQ.sfx('no'); m.querySelector('#pinErr').textContent = v ? 'PIN қате (' + v.length + ' таңба енгізілді). «Көрсету» батырмасымен тексеріңіз.' : 'PIN-кодты жазыңыз'; inp.value = ''; inp.focus(); } };
+    const go = () => { const v = norm(inp.value), want = norm(pin()); if (v === want || (v.length > want.length && v.endsWith(want))) { sessionStorage.setItem('bq_admin', '1'); BQ.closeModal(m); then(); } else { inp.classList.add('err'); BQ.sfx('no'); m.querySelector('#pinErr').textContent = v ? 'PIN қате. «Көрсету» батырмасымен тексеріңіз.' : 'PIN-кодты жазыңыз'; inp.value = ''; inp.focus(); } };
     m.querySelector('#pinGo').onclick = go; inp.onkeydown = (e) => e.key === 'Enter' && go();
   }
 
@@ -59,15 +60,13 @@
       <section class="ad-card">
         <div class="ad-h"><h3>${BQ.icon('star')} Бағалаулар мен пікірлер</h3><button class="btn" id="adCsvR">${BQ.icon('download')} CSV</button></div>
         <div class="ad-rts">${rts.length ? rts.slice(0, 60).map((r) => `<div class="ad-rt"><b class="ad-rs">${'★'.repeat(r.stars || 0)}<i>${'★'.repeat(5 - (r.stars || 0))}</i></b><span class="ad-role">${esc(r.role || '')}</span><p>${esc(r.text || '') || '<em>пікір жазылмаған</em>'}</p><small>${new Date(r.t || 0).toLocaleString('kk-KZ')}</small></div>`).join('') : '<p class="ad-empty">Әзірге баға жоқ. «Бағалау» QR-ын көрсетіңіз.</p>'}</div>
-      </section>
-      <section class="ad-card ad-set"><h3>${BQ.icon('lock')} PIN-кодты өзгерту</h3><div class="ad-roomrow"><input id="adPin" type="password" maxlength="8" placeholder="жаңа PIN"><button class="btn" id="adPinSave">Сақтау</button></div></section>`;
+      </section>`;
     BQ.icons($('#adBody'));
     $('#adRoomSave').onclick = () => { const r = BQ.setRoom($('#adRoom').value); BQ.toast('Топ коды: ' + r, 'check'); rewatch(); render(); };
     $('#adPrint').onclick = () => printQR();
     $('#adCsvK').onclick = () => csv('balalar_' + BQ.room() + '.csv', [['Аты', 'Жұлдыз', ...ST.slice(1).map((s, i) => i + 1 + '-аялдама'), 'Әріптер', 'Қалалар', 'Құбылыстар', 'Адал азамат', 'Жүлделер', 'Қайда', 'Соңғы рет']].concat(list.map((k) => [k.name, k.stars || 0, ...ST.slice(1).map((s, j) => ((k.tasks || {})[j + 1] || 0) + '/' + s.tasks.length), k.letters || 0, k.kz ? k.kz.c : 0, k.kz ? k.kz.p : 0, k.kz && k.kz.a ? 'иә' : '', (k.prizes || []).map((z) => (BQ.PRIZES.find((p) => p.k === z) || {}).t || z).join('; '), where(k.at), k.seen ? new Date(k.seen).toLocaleString('kk-KZ') : ''])));
     $('#adCsvR').onclick = () => csv('bagalau.csv', [['Жұлдыз', 'Рөлі', 'Пікір', 'Уақыты', 'Топ']].concat(rts.map((r) => [r.stars, r.role || '', r.text || '', new Date(r.t || 0).toLocaleString('kk-KZ'), r.room || ''])));
     $('#adWipe').onclick = async () => { if (!confirm(`«${BQ.room()}» тобындағы барлық балалардың деректері өшірілсін бе?`)) return; if (BQ.cloud) await BQ.cloud.wipeRoom(); BQ.toast('Топ тазартылды', 'check'); };
-    $('#adPinSave').onclick = () => { const v = $('#adPin').value.trim(); if (v.length < 4) { BQ.toast('PIN кемінде 4 таңба', 'lock'); return; } localStorage.setItem(PIN_KEY, v); BQ.toast('PIN сақталды', 'check'); $('#adPin').value = ''; };
     $('#adBody').querySelectorAll('.ad-del').forEach((b) => (b.onclick = () => { if (confirm('Бұл баланың деректерін өшіру керек пе?')) BQ.cloud && BQ.cloud.delKid(b.dataset.id); }));
   }
   function csv(name, rows) {
