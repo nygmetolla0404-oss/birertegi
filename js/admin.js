@@ -19,7 +19,7 @@
     let shown = false; m.querySelector('#pinEye').onclick = () => { shown = !shown; inp.style.webkitTextSecurity = shown ? 'none' : 'disc'; m.querySelector('#pinEye').textContent = shown ? 'Жасыру' : 'Көрсету'; inp.focus(); };
     const norm = (v) => String(v || '').replace(/\s+/g, '').replace(/[٠-٩۰-۹]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d) >= 0 ? '٠١٢٣٤٥٦٧٨٩'.indexOf(d) : '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
     const go = () => { const v = norm(inp.value), want = norm(pin()); if (v === want || (v.length > want.length && v.endsWith(want))) { sessionStorage.setItem('bq_admin', '1'); BQ.closeModal(m); then(); } else { inp.classList.add('err'); BQ.sfx('no'); m.querySelector('#pinErr').textContent = v ? 'PIN қате. «Көрсету» батырмасымен тексеріңіз.' : 'PIN-кодты жазыңыз'; inp.value = ''; inp.focus(); } };
-    m.querySelector('#pinGo').onclick = go; inp.onkeydown = (e) => e.key === 'Enter' && go();
+    m.querySelector('#pinGo').onclick = go; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   }
 
   function render() {
